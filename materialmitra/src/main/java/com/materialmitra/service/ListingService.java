@@ -6,21 +6,19 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-
-import com.materialmitra.entity.Category;
-import com.materialmitra.entity.ConditionGrade;
-import com.materialmitra.repository.ListingSpecifications;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.materialmitra.dto.CreateListingRequest;
 import com.materialmitra.dto.ListingResponse;
+import com.materialmitra.entity.Category;
+import com.materialmitra.entity.ConditionGrade;
 import com.materialmitra.entity.ListingStatus;
 import com.materialmitra.entity.MaterialListing;
 import com.materialmitra.entity.User;
 import com.materialmitra.exception.BusinessException;
 import com.materialmitra.repository.ListingRepository;
+import com.materialmitra.repository.ListingSpecifications;
 import com.materialmitra.repository.UserRepository;
 
 @Service
@@ -76,5 +74,15 @@ public class ListingService {
                 .orElseThrow(() -> new BusinessException("Supplier not found"));
         return listingRepository.findBySupplierIdOrderByCreatedAtDesc(supplier.getId())
                 .stream().map(ListingResponse::new).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ListingResponse getOne(Long id) {
+        MaterialListing listing = listingRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("Listing not found"));
+        if (listing.getStatus() == ListingStatus.REMOVED) {
+            throw new BusinessException("Listing not found");
+        }
+        return new ListingResponse(listing);
     }
 }

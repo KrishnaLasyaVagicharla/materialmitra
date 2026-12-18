@@ -70,4 +70,8 @@ public class ListingController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(flagService.flag(auth.getName(), id, dto.getReason()));
     }
+    @GetMapping("/{id}")
+    public ListingResponse getOne(@PathVariable Long id) {
+        return listingService.getOne(id);
+    }
 }
