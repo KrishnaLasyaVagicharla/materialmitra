@@ -9,7 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.materialmitra.dto.CounterRequestDto;
 import com.materialmitra.dto.CreateRequestDto;
 import com.materialmitra.dto.RequestResponse;
+import com.materialmitra.entity.Exchange;
 import com.materialmitra.entity.ExchangeRequest;
+import com.materialmitra.entity.ExchangeStatus;
 import com.materialmitra.entity.ListingStatus;
 import com.materialmitra.entity.MaterialListing;
 import com.materialmitra.entity.NegotiationAction;
@@ -17,6 +19,7 @@ import com.materialmitra.entity.RequestNegotiation;
 import com.materialmitra.entity.RequestStatus;
 import com.materialmitra.entity.User;
 import com.materialmitra.exception.BusinessException;
+import com.materialmitra.repository.ExchangeRepository;
 import com.materialmitra.repository.ExchangeRequestRepository;
 import com.materialmitra.repository.ListingRepository;
 import com.materialmitra.repository.RequestNegotiationRepository;
@@ -29,15 +32,18 @@ public class RequestService {
     private final RequestNegotiationRepository negotiationRepository;
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
+    private final ExchangeRepository exchangeRepository;
 
     public RequestService(ExchangeRequestRepository requestRepository,
                           RequestNegotiationRepository negotiationRepository,
                           ListingRepository listingRepository,
-                          UserRepository userRepository) {
+                          UserRepository userRepository,
+                          ExchangeRepository exchangeRepository) {
         this.requestRepository = requestRepository;
         this.negotiationRepository = negotiationRepository;
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
+        this.exchangeRepository = exchangeRepository;
     }
 
     @Transactional
@@ -177,6 +183,13 @@ public class RequestService {
         requestRepository.save(request);
         logHistory(request, actor, NegotiationAction.ACCEPTED,
                 request.getCurrentQty(), request.getProposedTerms());
+
+        // The accepted deal becomes an Exchange with the quantity locked in
+        Exchange exchange = new Exchange();
+        exchange.setRequest(request);
+        exchange.setAgreedQty(request.getCurrentQty());
+        exchange.setStatus(ExchangeStatus.PENDING_SCHEDULE);
+        exchangeRepository.save(exchange);
     }
 
     private ExchangeRequest loadForBuyer(String buyerEmail, Long requestId) {
