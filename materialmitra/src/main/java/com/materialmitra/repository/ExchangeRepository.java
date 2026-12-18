@@ -15,6 +15,7 @@ import jakarta.persistence.LockModeType;
 public interface ExchangeRepository extends JpaRepository<Exchange, Long> {
 
     Optional<Exchange> findByRequestId(Long requestId);
+    List<Exchange> findByStatusOrderByUpdatedAtAsc(com.materialmitra.entity.ExchangeStatus status);
 
     List<Exchange> findByRequestBuyerIdOrderByCreatedAtDesc(Long buyerId);
 
