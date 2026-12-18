@@ -11,6 +11,7 @@ import com.materialmitra.entity.FlagStatus;
 import com.materialmitra.entity.ListingFlag;
 import com.materialmitra.entity.ListingStatus;
 import com.materialmitra.entity.MaterialListing;
+import com.materialmitra.entity.Role;
 import com.materialmitra.entity.User;
 import com.materialmitra.exception.BusinessException;
 import com.materialmitra.exception.ConflictException;
@@ -24,13 +25,16 @@ public class FlagService {
     private final ListingFlagRepository flagRepository;
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public FlagService(ListingFlagRepository flagRepository,
                        ListingRepository listingRepository,
-                       UserRepository userRepository) {
+                       UserRepository userRepository,
+                       NotificationService notificationService) {
         this.flagRepository = flagRepository;
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -59,6 +63,14 @@ public class FlagService {
             listing.setStatus(ListingStatus.UNDER_REVIEW);
             listingRepository.save(listing);
         }
+
+        notificationService.notify(listing.getSupplier(),
+                "Your listing " + listing.getTitle() + " was flagged and is under review");
+        userRepository.findAll().stream()
+                .filter(u -> u.getRole() == Role.VERIFIER)
+                .forEach(v -> notificationService.notify(v,
+                        "New flag on listing " + listing.getTitle() + " needs your review"));
+
         return new FlagResponse(flag);
     }
 
@@ -97,6 +109,14 @@ public class FlagService {
                 listingRepository.save(listing);
             }
         }
+
+        String outcome = decision == FlagStatus.UPHELD
+                ? "was removed after review" : "was reviewed and restored";
+        notificationService.notify(listing.getSupplier(),
+                "Your listing " + listing.getTitle() + " " + outcome);
+        notificationService.notify(flag.getReporter(),
+                "The listing " + listing.getTitle() + " you reported " + outcome);
+
         return new FlagResponse(flag);
     }
 }

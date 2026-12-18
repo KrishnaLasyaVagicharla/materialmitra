@@ -33,17 +33,20 @@ public class RequestService {
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
     private final ExchangeRepository exchangeRepository;
+    private final NotificationService notificationService;
 
     public RequestService(ExchangeRequestRepository requestRepository,
                           RequestNegotiationRepository negotiationRepository,
                           ListingRepository listingRepository,
                           UserRepository userRepository,
-                          ExchangeRepository exchangeRepository) {
+                          ExchangeRepository exchangeRepository,
+                          NotificationService notificationService) {
         this.requestRepository = requestRepository;
         this.negotiationRepository = negotiationRepository;
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
         this.exchangeRepository = exchangeRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -75,6 +78,10 @@ public class RequestService {
 
         logHistory(request, buyer, NegotiationAction.REQUESTED, dto.getQuantity(), dto.getTerms());
 
+        notificationService.notify(listing.getSupplier(),
+                buyer.getName() + " requested " + dto.getQuantity() + " " + listing.getUnit()
+                        + " of " + listing.getTitle());
+
         return new RequestResponse(request);
     }
 
@@ -101,6 +108,9 @@ public class RequestService {
             throw new BusinessException("Only a pending request can be accepted");
         }
         reserve(request, request.getListing().getSupplier());
+        notificationService.notify(request.getBuyer(),
+                "Your request for " + request.getListing().getTitle()
+                        + " was accepted. Please schedule the pickup.");
         return new RequestResponse(request);
     }
 
@@ -111,6 +121,9 @@ public class RequestService {
             throw new BusinessException("Only a countered request can be accepted by the buyer");
         }
         reserve(request, request.getBuyer());
+        notificationService.notify(request.getListing().getSupplier(),
+                request.getBuyer().getName() + " accepted your offer for "
+                        + request.getListing().getTitle() + ". Please schedule the pickup.");
         return new RequestResponse(request);
     }
 
@@ -125,6 +138,9 @@ public class RequestService {
         requestRepository.save(request);
         logHistory(request, request.getBuyer(), NegotiationAction.CANCELLED,
                 request.getCurrentQty(), null);
+        notificationService.notify(request.getListing().getSupplier(),
+                request.getBuyer().getName() + " cancelled the request for "
+                        + request.getListing().getTitle());
         return new RequestResponse(request);
     }
 
@@ -138,6 +154,8 @@ public class RequestService {
         requestRepository.save(request);
         logHistory(request, request.getListing().getSupplier(), NegotiationAction.REJECTED,
                 request.getCurrentQty(), null);
+        notificationService.notify(request.getBuyer(),
+                "Your request for " + request.getListing().getTitle() + " was rejected");
         return new RequestResponse(request);
     }
 
@@ -156,6 +174,9 @@ public class RequestService {
         requestRepository.save(request);
         logHistory(request, request.getListing().getSupplier(), NegotiationAction.COUNTERED,
                 dto.getQuantity(), dto.getTerms());
+        notificationService.notify(request.getBuyer(),
+                "The supplier offered " + dto.getQuantity() + " " + request.getListing().getUnit()
+                        + " of " + request.getListing().getTitle() + ". Please accept or cancel.");
         return new RequestResponse(request);
     }
 

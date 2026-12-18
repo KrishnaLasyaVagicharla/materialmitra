@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import NotificationBell from './NotificationBell'
 
 export default function Navbar() {
   const navigate = useNavigate()
@@ -24,6 +25,7 @@ export default function Navbar() {
         {user.role === 'VERIFIER' && <Link className="nav-link" to="/moderation">Moderation</Link>}
         <Link className="nav-link" to="/reports">Reports</Link>
       </div>
+     <NotificationBell />
       <span className="navbar-text me-3">{user.name} ({user.role})</span>
       <button className="btn btn-outline-light btn-sm" onClick={logout}>Log out</button>
     </nav>

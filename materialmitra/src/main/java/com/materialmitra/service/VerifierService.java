@@ -20,11 +20,14 @@ public class VerifierService {
 
     private final ExchangeRepository exchangeRepository;
     private final HandoverProofRepository handoverRepository;
+    private final NotificationService notificationService;
 
     public VerifierService(ExchangeRepository exchangeRepository,
-                           HandoverProofRepository handoverRepository) {
+                           HandoverProofRepository handoverRepository,
+                           NotificationService notificationService) {
         this.exchangeRepository = exchangeRepository;
         this.handoverRepository = handoverRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -56,6 +59,12 @@ public class VerifierService {
 
         exchange.setStatus(ExchangeStatus.VERIFIED);
         exchangeRepository.save(exchange);
+
+        String title = exchange.getRequest().getListing().getTitle();
+        String text = "The verifier resolved the dispute for " + title
+                + ". Final quantity: " + finalQuantity;
+        notificationService.notify(exchange.getRequest().getBuyer(), text);
+        notificationService.notify(exchange.getRequest().getListing().getSupplier(), text);
 
         return new DisputeResponse(exchange, proof);
     }

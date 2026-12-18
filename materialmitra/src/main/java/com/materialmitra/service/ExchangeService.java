@@ -26,13 +26,16 @@ public class ExchangeService {
     private final ExchangeRepository exchangeRepository;
     private final UserRepository userRepository;
     private final HandoverProofRepository handoverRepository;
+    private final NotificationService notificationService;
 
     public ExchangeService(ExchangeRepository exchangeRepository,
                            UserRepository userRepository,
-                           HandoverProofRepository handoverRepository) {
+                           HandoverProofRepository handoverRepository,
+                           NotificationService notificationService) {
         this.exchangeRepository = exchangeRepository;
         this.userRepository = userRepository;
         this.handoverRepository = handoverRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -70,6 +73,14 @@ public class ExchangeService {
         exchange.setPickupSlot(slot);
         exchange.setStatus(ExchangeStatus.SCHEDULED);
         exchangeRepository.save(exchange);
+
+        User other = isBuyer ? exchange.getRequest().getListing().getSupplier()
+                             : exchange.getRequest().getBuyer();
+        notificationService.notify(other,
+                user.getName() + " scheduled the pickup of "
+                        + exchange.getRequest().getListing().getTitle()
+                        + " for " + slot.toString().replace('T', ' '));
+
         return new ExchangeResponse(exchange);
     }
 
@@ -113,6 +124,10 @@ public class ExchangeService {
             proof.setBuyerConfirmedAt(now);
         }
 
+        String title = exchange.getRequest().getListing().getTitle();
+        User other = isBuyer ? exchange.getRequest().getListing().getSupplier()
+                             : exchange.getRequest().getBuyer();
+
         String message;
         if (proof.getSupplierQty() != null && proof.getBuyerQty() != null) {
             proof.setConfirmedAt(now);
@@ -120,12 +135,23 @@ public class ExchangeService {
                 proof.setVerifiedQty(proof.getSupplierQty());
                 exchange.setStatus(ExchangeStatus.VERIFIED);
                 message = "Both parties agree. Exchange verified.";
+                notificationService.notify(other,
+                        "Handover of " + title + " is verified (" + proof.getVerifiedQty() + ")");
             } else {
                 exchange.setStatus(ExchangeStatus.DISPUTED);
                 message = "Quantities do not match. Sent to the verifier for review.";
+                notificationService.notify(other,
+                        "Quantities for " + title + " do not match. The verifier will review it.");
+                userRepository.findAll().stream()
+                        .filter(u -> u.getRole() == Role.VERIFIER)
+                        .forEach(v -> notificationService.notify(v,
+                                "Disputed handover for " + title + " needs your review"));
             }
         } else {
             message = "Your confirmation is saved. Waiting for the other party.";
+            notificationService.notify(other,
+                    user.getName() + " confirmed the handover of " + title
+                            + ". Please confirm your side.");
         }
 
         handoverRepository.save(proof);
