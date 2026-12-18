@@ -4,16 +4,17 @@ import api from '../api/axios'
 
 const CATEGORIES = ['WOOD', 'METAL', 'PLASTIC', 'TEXTILE', 'PACKAGING', 'ELECTRONICS', 'GLASS', 'CONSTRUCTION', 'OTHER']
 const CONDITIONS = ['NEW', 'GOOD', 'FAIR', 'POOR']
+const EMPTY = { keyword: '', category: '', conditionGrade: '', location: '' }
 
 export default function Marketplace() {
-  const [filters, setFilters] = useState({ keyword: '', category: '', conditionGrade: '', location: '' })
-  const [applied, setApplied] = useState(filters)
+  const [filters, setFilters] = useState(EMPTY)
+  const [applied, setApplied] = useState(EMPTY)
   const [page, setPage] = useState(0)
   const [data, setData] = useState({ content: [], totalPages: 0, totalElements: 0 })
   const [error, setError] = useState('')
 
   useEffect(() => {
-    const params = { page, size: 6 }
+    const params = { page, size: 9 }
     Object.entries(applied).forEach(([k, v]) => { if (v) params[k] = v })
     api.get('/listings', { params })
       .then((res) => { setData(res.data); setError('') })
@@ -29,28 +30,41 @@ export default function Marketplace() {
   }
 
   const clear = () => {
-    const empty = { keyword: '', category: '', conditionGrade: '', location: '' }
-    setFilters(empty)
+    setFilters(EMPTY)
     setPage(0)
-    setApplied(empty)
+    setApplied(EMPTY)
+  }
+
+  const pickCategory = (c) => {
+    const next = { ...applied, category: c }
+    setFilters(next)
+    setApplied(next)
+    setPage(0)
   }
 
   return (
     <div className="container mt-4">
-      <h3>Marketplace</h3>
+      <div className="market-hero mb-4">
+        <h3>Marketplace</h3>
+        <p>Find reusable materials from suppliers near you.</p>
+      </div>
+
+      <div className="cat-chips mb-3">
+        <button type="button" className={`cat-chip ${applied.category === '' ? 'active' : ''}`}
+                onClick={() => pickCategory('')}>All</button>
+        {CATEGORIES.map((c) => (
+          <button type="button" key={c}
+                  className={`cat-chip ${applied.category === c ? 'active' : ''}`}
+                  onClick={() => pickCategory(c)}>{c}</button>
+        ))}
+      </div>
+
       <form className="row g-2 mb-3" onSubmit={search}>
-        <div className="col-md-3">
+        <div className="col-md-4">
           <input name="keyword" className="form-control" placeholder="Search keyword"
                  aria-label="Keyword" value={filters.keyword} onChange={change} />
         </div>
-        <div className="col-md-2">
-          <select name="category" className="form-select" aria-label="Category"
-                  value={filters.category} onChange={change}>
-            <option value="">All categories</option>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </div>
-        <div className="col-md-2">
+        <div className="col-md-3">
           <select name="conditionGrade" className="form-select" aria-label="Condition"
                   value={filters.conditionGrade} onChange={change}>
             <option value="">Any condition</option>
@@ -72,11 +86,15 @@ export default function Marketplace() {
 
       <div className="row">
         {data.content.map((l) => (
-          <div className="col-md-4 mb-3" key={l.id}>
-            <div className="card h-100">
+          <div className="col-md-4 mb-4" key={l.id}>
+            <div className="card h-100 listing-card">
+              <div className="listing-img-wrap">
+                {l.imageUrl && <img className="listing-img" src={l.imageUrl} alt={l.title} />}
+                {!l.imageUrl && <div className="listing-img" />}
+                <span className={`badge cat-${l.category}`}>{l.category}</span>
+              </div>
               <div className="card-body">
                 <h5 className="card-title">{l.title}</h5>
-                <span className="badge bg-secondary me-1">{l.category}</span>
                 <span className="badge bg-info text-dark">{l.conditionGrade}</span>
                 <p className="mt-2 mb-1"><strong>{l.availableQuantity}</strong> {l.unit} available
                   <span className="text-muted"> of {l.totalQuantity}</span></p>

@@ -72,6 +72,9 @@ public class MaterialListing {
     @Column(name = "pickup_terms", length = 255)
     private String pickupTerms;
 
+    @Column(name = "image_url", length = 255)
+    private String imageUrl;
+    
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ListingStatus status;

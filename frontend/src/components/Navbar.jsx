@@ -20,7 +20,10 @@ export default function Navbar() {
         <Link className="nav-link" to="/dashboard">Dashboard</Link>
         <Link className="nav-link" to="/marketplace">Marketplace</Link>
         {user.role === 'SUPPLIER' && <Link className="nav-link" to="/my-listings">My listings</Link>}
+        {user.role === 'SUPPLIER' && <Link className="nav-link" to="/incoming-requests">Requests</Link>}
         {user.role === 'BUYER' && <Link className="nav-link" to="/my-requests">My requests</Link>}
+                {user.role === 'BUYER' && <Link className="nav-link" to="/post-need">Post a need</Link>}
+        {user.role === 'SUPPLIER' && <Link className="nav-link" to="/buyer-needs">Buyer needs</Link>}
         {user.role !== 'VERIFIER' && <Link className="nav-link" to="/exchanges">Exchanges</Link>}
         {user.role === 'VERIFIER' && <Link className="nav-link" to="/moderation">Moderation</Link>}
         <Link className="nav-link" to="/reports">Reports</Link>

@@ -28,6 +28,7 @@ public class ListingResponse {
     private final ConditionGrade conditionGrade;
     private final String location;
     private final String pickupTerms;
+    private final String imageUrl;
     private final ListingStatus status;
     private final LocalDateTime createdAt;
 
@@ -46,6 +47,7 @@ public class ListingResponse {
         this.conditionGrade = l.getConditionGrade();
         this.location = l.getLocation();
         this.pickupTerms = l.getPickupTerms();
+        this.imageUrl = l.getImageUrl();
         this.status = l.getStatus();
         this.createdAt = l.getCreatedAt();
     }

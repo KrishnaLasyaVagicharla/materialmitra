@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 
 export default function NotificationBell() {
   const [count, setCount] = useState(0)
   const [items, setItems] = useState([])
   const [open, setOpen] = useState(false)
+  const navigate = useNavigate()
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
 
   const loadCount = () =>
     api.get('/notifications/unread-count')
@@ -16,7 +19,6 @@ export default function NotificationBell() {
       .then((res) => setItems(res.data))
       .catch(() => {})
 
-  // Check for new notifications every 15 seconds
   useEffect(() => {
     loadCount()
     const timer = setInterval(loadCount, 15000)
@@ -35,6 +37,21 @@ export default function NotificationBell() {
     }
   }
 
+  // Decide which page a notification opens, based on its text and the user's role
+  const target = (message) => {
+    if (user.role === 'VERIFIER') return '/moderation'
+    const m = message.toLowerCase()
+    if (m.includes('pickup') || m.includes('handover') || m.includes('verified')) return '/exchanges'
+    if (m.includes('needs') && user.role === 'SUPPLIER') return '/buyer-needs'
+    if (user.role === 'SUPPLIER') return '/incoming-requests'
+    return '/my-requests'
+  }
+
+  const go = (message) => {
+    setOpen(false)
+    navigate(target(message))
+  }
+
   return (
     <div className="position-relative me-3">
       <button className="btn btn-outline-light btn-sm" onClick={toggle} aria-label="Notifications">
@@ -46,7 +63,10 @@ export default function NotificationBell() {
              style={{ width: 340, maxHeight: 400, overflowY: 'auto', zIndex: 1050 }}>
           <ul className="list-group list-group-flush">
             {items.map((n) => (
-              <li key={n.id} className={`list-group-item small ${n.read ? '' : 'fw-bold'}`}>
+              <li key={n.id}
+                  className={`list-group-item list-group-item-action small ${n.read ? '' : 'fw-bold'}`}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => go(n.message)}>
                 {n.message}
                 <div className="text-muted fw-normal">{n.createdAt.replace('T', ' ').slice(0, 16)}</div>
               </li>

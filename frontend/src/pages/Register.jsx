@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../api/axios'
+import PasswordInput from '../components/PasswordInput'
 
 export default function Register() {
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'BUYER' })
@@ -45,8 +46,8 @@ export default function Register() {
         </div>
         <div className="mb-3">
           <label htmlFor="password" className="form-label">Password (8+ characters)</label>
-          <input id="password" name="password" type="password" className="form-control"
-                 value={form.password} onChange={change} required />
+                    <PasswordInput id="password" name="password" value={form.password}
+                         onChange={change} required />
           {fieldErrors.password && <div className="text-danger small">{fieldErrors.password}</div>}
         </div>
         <div className="mb-3">
