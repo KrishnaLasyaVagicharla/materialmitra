@@ -1,0 +1,16 @@
+
+-- MaterialMitra Sample Database Data
+-- ------------------------------------
+-- This file is reserved for sample development data.
+--
+-- No production user accounts, passwords, or personal
+-- information should be stored in this file.
+--
+-- Sample records can be added later for testing:
+-- 1. Users
+-- 2. Material listings
+-- 3. Buyer requirements
+-- 4. Exchange requests
+-- 5. Notifications
+--
+-- Keep foreign-key relationships valid when adding data.

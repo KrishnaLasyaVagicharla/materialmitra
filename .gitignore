@@ -1,0 +1,27 @@
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Backend
+materialmitra/target/
+materialmitra/.classpath
+materialmitra/.project
+materialmitra/.settings/
+materialmitra/.factorypath
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
