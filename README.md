@@ -283,7 +283,6 @@ mvnw test
 ```
 
 
-
 Covered: over-allocation of stock, handover VERIFIED and DISPUTED, double confirmation, and role-based access (401 and 403).
 
 
