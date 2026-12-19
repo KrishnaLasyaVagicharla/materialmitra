@@ -1,0 +1,76 @@
+
+@startuml
+left to right direction
+
+actor Supplier
+actor Buyer
+actor Verifier
+
+rectangle "MaterialMitra System" {
+
+  usecase "Register" as UC1
+  usecase "Login" as UC2
+
+  usecase "Create Material Listing" as UC3
+  usecase "Manage Own Listings" as UC4
+  usecase "View Incoming Requests" as UC5
+  usecase "Accept / Reject Request" as UC6
+  usecase "Make Counter Offer" as UC7
+
+  usecase "Search Material Listings" as UC8
+  usecase "View Listing Details" as UC9
+  usecase "Request Material Quantity" as UC10
+  usecase "Accept Counter Offer" as UC11
+  usecase "Cancel Request" as UC12
+  usecase "View My Requests" as UC13
+
+  usecase "Schedule Pickup" as UC14
+  usecase "Confirm Material Handover" as UC15
+
+  usecase "Flag Listing" as UC16
+  usecase "View Notifications" as UC17
+  usecase "View Circularity Report" as UC18
+
+  usecase "Review Flagged Listings" as UC19
+  usecase "Resolve Disputed Handovers" as UC20
+}
+
+Supplier --> UC1
+Buyer --> UC1
+
+Supplier --> UC2
+Buyer --> UC2
+Verifier --> UC2
+
+Supplier --> UC3
+Supplier --> UC4
+Supplier --> UC5
+Supplier --> UC6
+Supplier --> UC7
+
+Buyer --> UC8
+Buyer --> UC9
+Buyer --> UC10
+Buyer --> UC11
+Buyer --> UC12
+Buyer --> UC13
+
+Supplier --> UC14
+Buyer --> UC14
+Supplier --> UC15
+Buyer --> UC15
+
+Supplier --> UC16
+Buyer --> UC16
+Supplier --> UC17
+Buyer --> UC17
+Verifier --> UC17
+
+Supplier --> UC18
+Buyer --> UC18
+Verifier --> UC18
+
+Verifier --> UC19
+Verifier --> UC20
+
+@enduml
