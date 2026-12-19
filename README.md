@@ -301,4 +301,3 @@ Covered: over-allocation of stock, handover VERIFIED and DISPUTED, double confir
 \- No lifecycle or emissions savings are estimated or claimed.
 
 \- This is an educational prototype. It has no payments, no hazardous or regulated materials, and no real email or map integration.
-
